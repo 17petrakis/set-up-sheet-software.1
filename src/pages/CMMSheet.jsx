@@ -3,7 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ArrowLeft, FileSpreadsheet, Settings2, Printer, Plus, Menu, Trash2 } from "lucide-react";
+import { ArrowLeft, FileSpreadsheet, Settings2, Printer, Plus, Menu, Trash2, Copy } from "lucide-react";
 import {
   DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem,
 } from "@/components/ui/dropdown-menu";
@@ -20,6 +20,7 @@ import CMMPrintView from "@/pages/CMMPrintView";
 import TimeInput from "@/components/ui/TimeInput";
 import AutoResizeTextarea from "@/components/ui/AutoResizeTextarea";
 import AddCMMOperationDialog from "@/components/cmm/AddCMMOperationDialog";
+import { duplicateCMMSheets } from "@/lib/cmmDuplicate";
 import InlineEditTitle from "@/components/setup-sheet/InlineEditTitle";
 
 function FieldGroup({ label, children, className }) {
@@ -40,6 +41,7 @@ export default function CMMSheet() {
   const [saveStatus, setSaveStatus] = useState(null);
   const [showAddOp, setShowAddOp] = useState(false);
   const [deleteOpTarget, setDeleteOpTarget] = useState(false);
+  const [duplicating, setDuplicating] = useState(false);
   const saveTimer = useRef(null);
   const isFirstLoad = useRef(true);
 
@@ -87,6 +89,18 @@ export default function CMMSheet() {
       } catch {}
     }
     navigate(`/?tab=quality_control`);
+  };
+
+  // Copies this sheet into its own part folder named "<part number> COPY".
+  const handleDuplicate = async () => {
+    if (duplicating) return;
+    setDuplicating(true);
+    try {
+      const [copy] = await duplicateCMMSheets([sheet]);
+      if (copy) navigate(`/cmm-sheet/${copy.id}`);
+    } finally {
+      setDuplicating(false);
+    }
   };
 
   const handleDeleteOperation = async () => {
@@ -144,6 +158,9 @@ export default function CMMSheet() {
           <Button variant="outline" size="sm" onClick={() => navigate(`/cmm-sheet/${id}/print`)} className="gap-1.5 text-xs no-print hidden sm:inline-flex">
             <Printer className="w-4 h-4" /> Print
           </Button>
+          <Button variant="outline" size="sm" onClick={handleDuplicate} disabled={duplicating} className="gap-1.5 text-xs no-print hidden sm:inline-flex">
+            <Copy className="w-4 h-4" /> {duplicating ? "Copying…" : "Duplicate"}
+          </Button>
           <Button variant="outline" size="sm" onClick={() => setDeleteOpTarget(true)} className="gap-1.5 text-xs no-print hidden sm:inline-flex text-destructive hover:text-destructive">
             <Trash2 className="w-4 h-4" /> Delete
           </Button>
@@ -162,6 +179,9 @@ export default function CMMSheet() {
               )}
               <DropdownMenuItem onClick={() => navigate(`/cmm-sheet/${id}/print`)} className="gap-2">
                 <Printer className="w-4 h-4" /> Print
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={handleDuplicate} disabled={duplicating} className="gap-2">
+                <Copy className="w-4 h-4" /> Duplicate
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => setDeleteOpTarget(true)} className="gap-2 text-destructive">
                 <Trash2 className="w-4 h-4" /> Delete Operation

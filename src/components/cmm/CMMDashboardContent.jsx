@@ -8,6 +8,7 @@ import NewCMMSheetDialog from "./NewCMMSheetDialog";
 import AddCustomerDialog from "@/components/home/AddCustomerDialog";
 import CMMFolderCard from "./CMMFolderCard";
 import CMMFolderView from "./CMMFolderView";
+import { duplicateCMMSheets, cmmCopyName } from "@/lib/cmmDuplicate";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -112,6 +113,23 @@ export default function CMMDashboardContent({ customers = [], onCustomersChange 
     if (selectedCustomer === deleteCustomerTarget) setSelectedCustomer(null);
   };
 
+  // One tap copies the whole CMM part under "<name> COPY" and opens the copy.
+  const handleDuplicateFolder = async (folder) => {
+    const newName = cmmCopyName(folder.partNumber);
+    const created = await duplicateCMMSheets(folder.sheets, {
+      partNumber: newName,
+      customer: folder.customer,
+    });
+    if (created.length === 0) return;
+    setSheets(prev => [...prev, ...created]);
+    setOpenFolder({
+      key: created[0].folder_id,
+      partNumber: newName,
+      customer: folder.customer,
+      sheets: created,
+    });
+  };
+
   const handleOpenFolder = (folder) => {
     if (folder.sheets.length === 1) {
       navigate(`/cmm-sheet/${folder.sheets[0].id}`);
@@ -125,6 +143,7 @@ export default function CMMDashboardContent({ customers = [], onCustomersChange 
       <CMMFolderView
         folder={openFolder}
         onBack={() => setOpenFolder(null)}
+        onDuplicate={handleDuplicateFolder}
         onSheetsChange={(updatedSheets) => {
           const oldIds = new Set(openFolder.sheets.map(s => s.id));
           setSheets(prev => [...prev.filter(s => !oldIds.has(s.id)), ...updatedSheets]);

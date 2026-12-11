@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Plus, ClipboardList, Trash2, GripVertical, Star } from "lucide-react";
+import { ArrowLeft, Plus, ClipboardList, Trash2, GripVertical, Star, Copy } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
@@ -18,11 +18,12 @@ import AddCMMOperationDialog from "./AddCMMOperationDialog";
 
 const getSortKey = (s) => s.sort_order ?? new Date(s.created_date).getTime() ?? 0;
 
-export default function CMMFolderView({ folder, onBack, onSheetsChange }) {
+export default function CMMFolderView({ folder, onBack, onSheetsChange, onDuplicate }) {
   const navigate = useNavigate();
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleteFolderTarget, setDeleteFolderTarget] = useState(false);
   const [showAddOp, setShowAddOp] = useState(false);
+  const [duplicating, setDuplicating] = useState(false);
 
   const sorted = [...(folder.sheets || [])].sort((a, b) => getSortKey(a) - getSortKey(b));
 
@@ -76,20 +77,34 @@ export default function CMMFolderView({ folder, onBack, onSheetsChange }) {
     navigate(`/cmm-sheet/${sheet.id}`);
   };
 
+  const handleDuplicate = async () => {
+    if (!onDuplicate || duplicating) return;
+    setDuplicating(true);
+    try {
+      await onDuplicate(folder);
+    } finally {
+      setDuplicating(false);
+    }
+  };
+
   return (
     <div>
       <button onClick={onBack} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground mb-5 transition-colors">
         <ArrowLeft className="w-3.5 h-3.5" /> Back
       </button>
 
-      <div className="flex items-start justify-between mb-6">
-        <div>
-          <h2 className="text-2xl font-bold text-foreground">{folder.partNumber}</h2>
+      <div className="flex items-start justify-between gap-3 mb-6">
+        <div className="min-w-0">
+          <h2 className="text-xl sm:text-2xl font-bold text-foreground break-words">{folder.partNumber}</h2>
           {folder.customer && <p className="text-sm text-muted-foreground mt-0.5">{folder.customer}</p>}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center justify-end gap-2 flex-wrap min-w-0">
           <Button onClick={() => setShowAddOp(true)} size="sm" className="gap-2">
             <Plus className="w-4 h-4" /> Add Operation
+          </Button>
+          <Button onClick={handleDuplicate} disabled={duplicating} size="sm" variant="outline" className="gap-2">
+            <Copy className="w-4 h-4" />
+            <span className="hidden sm:inline">{duplicating ? "Copying…" : "Duplicate Part"}</span>
           </Button>
           <Button onClick={() => setDeleteFolderTarget(true)} size="sm" variant="outline" className="gap-2 text-destructive hover:text-destructive">
             <Trash2 className="w-4 h-4" /> Delete Part
