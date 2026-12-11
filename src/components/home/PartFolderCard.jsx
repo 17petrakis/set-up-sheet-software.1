@@ -4,9 +4,8 @@ import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { getSheetThumbnail } from "@/lib/photoSlots";
 import { folderKeyOf } from "@/lib/folderKey";
-import {
-  ContextMenu, ContextMenuTrigger, ContextMenuContent, ContextMenuItem, ContextMenuSeparator
-} from "@/components/ui/context-menu";
+import { DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
+import CardMenuButton from "@/components/ui/CardMenuButton";
 
 const getSortKey = (s) => s.sort_order ?? new Date(s.created_date).getTime() ?? 0;
 
@@ -20,15 +19,26 @@ export default function PartFolderCard({ partNumber, customer, sheets, onOpen, o
   const folderKey = folderKeyOf(sheets?.[0] || { part_number: partNumber, customer });
 
   return (
-    <ContextMenu>
-      <ContextMenuTrigger asChild>
-        <div
-          className="relative bg-card border border-border rounded-2xl cursor-pointer hover:shadow-md hover:border-primary/30 transition-all group overflow-hidden flex flex-col"
-          onClick={() => onOpen(partNumber, customer, folderKey)}
-        >
+    <div
+      className="relative bg-card border border-border rounded-2xl cursor-pointer hover:shadow-md hover:border-primary/30 transition-all group overflow-hidden flex flex-col"
+      onClick={() => onOpen(partNumber, customer, folderKey)}
+    >
+      <CardMenuButton>
+        <DropdownMenuItem onClick={() => onOpen(partNumber, customer, folderKey)} className="gap-2">
+          <Pencil className="w-4 h-4" /> Edit
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => onDuplicate({ partNumber, customer, sheets })} className="gap-2">
+          <Copy className="w-4 h-4" /> Duplicate
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={() => onDelete({ partNumber, customer, sheets })} className="gap-2 text-destructive">
+          <Trash2 className="w-4 h-4" /> Delete
+        </DropdownMenuItem>
+      </CardMenuButton>
+
       {/* Phones: one compact row per part so far more fit on screen */}
       {compactOnMobile && (
-        <div className="flex items-center gap-3 p-3 sm:hidden">
+        <div className="flex items-center gap-3 p-3 pr-12 sm:hidden">
           <div className="relative w-16 h-16 rounded-xl bg-muted/30 flex items-center justify-center overflow-hidden shrink-0">
             {thumbnail ? (
               <img src={thumbnail} alt={partNumber || "Part"} className="w-full h-full object-cover" />
@@ -126,19 +136,5 @@ export default function PartFolderCard({ partNumber, customer, sheets, onOpen, o
         </div>
       </div>
     </div>
-      </ContextMenuTrigger>
-      <ContextMenuContent className="w-44">
-        <ContextMenuItem onSelect={() => onOpen(partNumber, customer, folderKey)} className="gap-2">
-          <Pencil className="w-4 h-4" /> Edit
-        </ContextMenuItem>
-        <ContextMenuItem onSelect={() => onDuplicate({ partNumber, customer, sheets })} className="gap-2">
-          <Copy className="w-4 h-4" /> Duplicate
-        </ContextMenuItem>
-        <ContextMenuSeparator />
-        <ContextMenuItem onSelect={() => onDelete({ partNumber, customer, sheets })} className="gap-2 text-destructive focus:text-destructive">
-          <Trash2 className="w-4 h-4" /> Delete
-        </ContextMenuItem>
-      </ContextMenuContent>
-    </ContextMenu>
   );
 }

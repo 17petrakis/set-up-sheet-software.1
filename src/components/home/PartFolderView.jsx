@@ -6,9 +6,7 @@ import { ArrowLeft, FileText, Plus, Trash2, GripVertical, Lock, Unlock, Menu, St
 import {
   DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator
 } from "@/components/ui/dropdown-menu";
-import {
-  ContextMenu, ContextMenuTrigger, ContextMenuContent, ContextMenuItem
-} from "@/components/ui/context-menu";
+import CardMenuButton from "@/components/ui/CardMenuButton";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
@@ -347,8 +345,6 @@ export default function PartFolderView({ partNumber, customer, sheets, onBack, o
               {sorted.map((sheet, index) => (
                 <Draggable key={sheet.id} draggableId={sheet.id} index={index}>
                   {(dragProvided, snapshot) => (
-                    <ContextMenu>
-                    <ContextMenuTrigger asChild>
                     <div
                       ref={dragProvided.innerRef}
                       {...dragProvided.draggableProps}
@@ -368,6 +364,18 @@ export default function PartFolderView({ partNumber, customer, sheets, onBack, o
                           <GripVertical className="w-3.5 h-3.5" />
                         </div>
                       )}
+                      <CardMenuButton>
+                        <DropdownMenuItem onClick={() => navigate(`/sheet/${sheet.id}`)} className="gap-2">
+                          <FileText className="w-4 h-4" /> Open
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleMakeFolderThumbnail(sheet.id)} className="gap-2">
+                          <Star className={`w-4 h-4 ${sheet.is_folder_thumbnail ? "fill-amber-500 text-amber-500" : ""}`} />
+                          {sheet.is_folder_thumbnail ? "Folder Thumbnail" : "Make Folder Thumbnail"}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleAttemptDeleteSheet(sheet.id)} className="gap-2 text-destructive">
+                          <Trash2 className="w-4 h-4" /> Delete
+                        </DropdownMenuItem>
+                      </CardMenuButton>
                       <div className="relative w-full h-28 bg-muted/30 rounded-xl overflow-hidden mb-3 flex items-center justify-center">
                         {sheet.is_folder_thumbnail && (
                           <div className="absolute top-1.5 left-1.5 bg-amber-500 text-white rounded-full p-1 shadow-lg z-10" title="Folder thumbnail">
@@ -385,13 +393,6 @@ export default function PartFolderView({ partNumber, customer, sheets, onBack, o
                           <p className="font-bold text-sm text-foreground truncate">{opLabel(sheet)}</p>
                           <p className="text-xs text-muted-foreground capitalize">{sheet.machine_type || "milling"}</p>
                         </div>
-                        <button
-                          onClick={(e) => { e.stopPropagation(); handleAttemptDeleteSheet(sheet.id); }}
-                          className="absolute top-2 right-2 lg:opacity-0 lg:group-hover:opacity-100 text-muted-foreground hover:text-destructive rounded-lg p-1.5 transition-all"
-                          title="Delete operation"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
                       </div>
 
                       <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px]">
@@ -409,20 +410,6 @@ export default function PartFolderView({ partNumber, customer, sheets, onBack, o
                         )}
                       </div>
                     </div>
-                    </ContextMenuTrigger>
-                    <ContextMenuContent className="w-48">
-                      <ContextMenuItem onSelect={() => navigate(`/sheet/${sheet.id}`)} className="gap-2">
-                        <FileText className="w-4 h-4" /> Open
-                      </ContextMenuItem>
-                      <ContextMenuItem
-                        onSelect={() => handleMakeFolderThumbnail(sheet.id)}
-                        className="gap-2"
-                      >
-                        <Star className={`w-4 h-4 ${sheet.is_folder_thumbnail ? "fill-amber-500 text-amber-500" : ""}`} />
-                        {sheet.is_folder_thumbnail ? "Folder Thumbnail" : "Make Folder Thumbnail"}
-                      </ContextMenuItem>
-                    </ContextMenuContent>
-                  </ContextMenu>
                   )}
                 </Draggable>
               ))}
