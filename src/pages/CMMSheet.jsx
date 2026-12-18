@@ -3,7 +3,8 @@ import { useParams, useNavigate } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ArrowLeft, FileSpreadsheet, Settings2, Printer, Plus, Menu, Trash2, Copy } from "lucide-react";
+import { ArrowLeft, FileSpreadsheet, Settings2, Printer, Plus, Menu, Trash2, Copy, Cog, Clock, Package, Hash } from "lucide-react";
+import SheetSummaryStrip from "@/components/setup-sheet/SheetSummaryStrip";
 import {
   DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem,
 } from "@/components/ui/dropdown-menu";
@@ -192,6 +193,16 @@ export default function CMMSheet() {
       </header>
 
       <main className="max-w-4xl mx-auto px-2 sm:px-4 md:px-6 py-3 md:py-6 space-y-5">
+        <SheetSummaryStrip
+          className="no-print"
+          chips={[
+            { icon: Cog, label: "Machine", value: sheet.machine },
+            { icon: Clock, label: "Cycle", value: sheet.cycle_time },
+            { icon: Package, label: "Material", value: sheet.material },
+            { icon: Hash, label: "Program", value: sheet.program_number },
+          ]}
+        />
+
         {/* General Information */}
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
           <div className="bg-card border border-border rounded-xl p-5">

@@ -35,7 +35,8 @@ import { parseExcel, extractExcelImage } from "@/lib/fileImport";
 import { getPartIconPhoto, getSheetThumbnail } from "@/lib/photoSlots";
 import ThumbnailToggle, { ThumbnailBadge } from "@/components/setup-sheet/ThumbnailToggle";
 import { verifyAdminPassword, getEmployeeSession } from "@/lib/employeeSession";
-import { Monitor, ClipboardList } from "lucide-react";
+import { Monitor, ClipboardList, Tag, Cog, Clock, Package, Briefcase, CircleDot } from "lucide-react";
+import SheetSummaryStrip from "@/components/setup-sheet/SheetSummaryStrip";
 
 export default function SetupSheet() {
   const { id } = useParams();
@@ -1050,6 +1051,18 @@ export default function SetupSheet() {
         {importError && (
           <ImportBanner message={importError} onClose={() => setImportError(null)} />
         )}
+
+        <SheetSummaryStrip
+          className="no-print"
+          chips={[
+            { icon: Tag, label: "Rev", value: general.revision, tone: "primary" },
+            { icon: Cog, label: "Machine", value: general.machine },
+            { icon: Clock, label: "Cycle", value: general.machine_type === "turning" ? general.cycle_time : general.cycle_time_hrs },
+            { icon: Package, label: "Material", value: general.material },
+            { icon: Briefcase, label: "Job", value: general.job_number },
+            { icon: CircleDot, label: "Status", value: general.status },
+          ]}
+        />
 
         {mode === "view" ? (
           <SetupSheetViewMode
